@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-1!857nbzfskgpc3hy9cwueahsi5=ox_(p_n+dhlc0s^od%w62f
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 
 # Application definition
@@ -37,9 +37,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'corsheaders',
+    'core',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware', 
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -74,8 +78,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'db_auth',         # O nome do seu banco
+        'USER': 'db_auth_user',   # O seu usuário
+        'PASSWORD': 'senha123',   # A sua senha
+        'HOST': 'localhost',      # Geralmente 'localhost' se o banco estiver na mesma máquina
+        'PORT': '5432',           # Porta padrão do PostgreSQL
     }
 }
 
@@ -120,3 +128,34 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+REST_FRAMEWORK = {
+    # Define a autenticação baseada em sessão como padrão
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    # Exige que o usuário esteja autenticado para acessar qualquer endpoint por padrão
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+}
+
+
+# -----------------------------------------------------------------------------
+# CONFIGURAÇÕES DE CORS (Cross-Origin Resource Sharing)
+# -----------------------------------------------------------------------------
+# Para desenvolvimento, permite que qualquer origem acesse a API.
+# Em produção, substitua pela URL do seu frontend.
+CORS_ALLOW_ALL_ORIGINS = True
+
+# Permite que cookies (como o de sessão) sejam enviados nas requisições cross-origin.
+# Essencial para a autenticação por sessão funcionar.
+CORS_ALLOW_CREDENTIALS = True
+
+
+# -----------------------------------------------------------------------------
+# CONFIGURAÇÕES DE CSRF (Cross-Site Request Forgery)
+# -----------------------------------------------------------------------------
+# Lista de origens confiáveis para requisições que exigem CSRF token.
+# Adicione a URL do seu frontend aqui.
+CSRF_TRUSTED_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000']
