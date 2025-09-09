@@ -79,9 +79,9 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'auth_db',
-        'USER': 'auth_user',
-        'PASSWORD': 'senha123!',
+        'NAME': 'poc_db',
+        'USER': 'poc_user',
+        'PASSWORD': 'senha123',
         'HOST': 'localhost',
         'PORT': '5432',
     }
