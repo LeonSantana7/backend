@@ -9,7 +9,8 @@ class OrderListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        if not request.user.has_perm('core.view_order'):  # Permissão padrão do Django
+        # Apenas usuários com permissão de view podem listar
+        if not request.user.has_perm('core.view_order'):
             return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         orders = Order.objects.all()
@@ -20,7 +21,8 @@ class OrderDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
-        if not request.user.has_perm('core.view_order'):  # Permissão padrão do Django
+        # Apenas usuários com permissão de view podem ver detalhes
+        if not request.user.has_perm('core.view_order'):
             return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
@@ -35,7 +37,8 @@ class OrderCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        if not request.user.has_perm('core.add_order'):  # Permissão padrão do Django
+        # Apenas editores podem criar orders
+        if not request.user.has_perm('core.add_order'):
             return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         serializer = OrderSerializer(data=request.data)
@@ -48,7 +51,8 @@ class OrderUpdateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def put(self, request, pk):
-        if not request.user.has_perm('core.change_order'):  # Permissão padrão do Django
+        # Apenas editores podem atualizar orders
+        if not request.user.has_perm('core.change_order'):
             return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
@@ -66,7 +70,8 @@ class OrderDeleteView(APIView):
     permission_classes = [IsAuthenticated]
 
     def delete(self, request, pk):
-        if not request.user.has_perm('core.delete_order'):  # Permissão padrão do Django
+        # Apenas editores podem deletar orders
+        if not request.user.has_perm('core.delete_order'):
             return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:

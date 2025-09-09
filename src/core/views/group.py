@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
-from ..serializers.group import GroupSerializer, PermissionSerializer  # Importar corretamente
+from ..serializers.group import GroupSerializer, PermissionSerializer
 from ..models.order import Order
 
 class GroupListView(APIView):
@@ -69,29 +69,23 @@ class PermissionListView(APIView):
 
     def get(self, request):
         permissions = Permission.objects.all()
-        # Filtrar para mostrar apenas permissões relevantes se desejar
-        serializer = PermissionSerializer(permissions, many=True)  # Corrigido aqui
+        serializer = PermissionSerializer(permissions, many=True) 
         return Response(serializer.data)
 
 class SetupDefaultGroupsView(APIView):
     permission_classes = [IsAuthenticated, IsAdminUser]
 
     def post(self, request):
-        # Criar grupo Viewers
         viewers_group, created = Group.objects.get_or_create(name='Viewers')
-        
-        # Obter permissões de visualização
         content_type = ContentType.objects.get_for_model(Order)
         view_permission = Permission.objects.get(
             content_type=content_type,
-            codename='view_order'  # Usando permissão padrão do Django
+            codename='view_order' 
         )
         viewers_group.permissions.add(view_permission)
 
-        # Criar grupo Editors
         editors_group, created = Group.objects.get_or_create(name='Editors')
         
-        # Obter todas as permissões do Order (padrão do Django)
         order_permissions = Permission.objects.filter(content_type=content_type)
         editors_group.permissions.set(order_permissions)
 

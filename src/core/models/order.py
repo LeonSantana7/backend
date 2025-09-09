@@ -9,6 +9,3 @@ class Order(models.Model):
 
     def __str__(self):
         return self.name
-
-    # REMOVA a classe Meta com permissões customizadas
-    # O Django já cria automaticamente: add_order, change_order, delete_order, view_order
