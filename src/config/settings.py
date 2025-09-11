@@ -151,6 +151,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # Cookies/session (ajuste para produção)
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SECURE = False  # True em produção com HTTPS
-CSRF_COOKIE_SECURE = False     # True em produção com HTTPS
+SESSION_COOKIE_SAMESITE = None
+CSRF_COOKIE_SAMESITE = None
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
