@@ -2,6 +2,7 @@ from django.urls import path
 from .views.auth import CsrfTokenView, LoginView, LogoutView, VerifyView
 from .views.order import OrderListView, OrderDetailView, OrderCreateView, OrderUpdateView, OrderDeleteView
 from .views.group import GroupListView, GroupDetailView, PermissionListView, SetupDefaultGroupsView
+from .views.user import UserListCreateView, UserDetailView
 
 urlpatterns = [
     path('csrf/', CsrfTokenView.as_view(), name='csrf'),
@@ -21,4 +22,8 @@ urlpatterns = [
     path('groups/<int:pk>/', GroupDetailView.as_view(), name='group_detail'),
     path('permissions/', PermissionListView.as_view(), name='permission_list'),
     path('setup-groups/', SetupDefaultGroupsView.as_view(), name='setup_groups'),
+
+    # User routes
+    path('users/', UserListCreateView.as_view(), name='user_list_create'),
+    path('users/<int:pk>/', UserDetailView.as_view(), name='user_detail'),
 ]
