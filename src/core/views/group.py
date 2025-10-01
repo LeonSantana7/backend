@@ -1,11 +1,13 @@
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
-from ..serializers.group import GroupSerializer, PermissionSerializer
+from rest_framework import status
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
 from ..models.order import Order
+from ..serializers.group import GroupSerializer, PermissionSerializer
+
 
 class GroupListView(APIView):
     permission_classes = [IsAuthenticated, IsAdminUser]
@@ -16,8 +18,8 @@ class GroupListView(APIView):
         return Response(serializer.data)
 
     def post(self, request):
-        if not request.user.has_perm('auth.add_group'):
-            return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
+        if not request.user.has_perm("auth.add_group"):
+            return Response({"detail": "Unauthorized"}, status=status.HTTP_401_UNAUTHORIZED)
         
         serializer = GroupSerializer(data=request.data)
         if serializer.is_valid():
@@ -32,19 +34,19 @@ class GroupDetailView(APIView):
         try:
             group = Group.objects.get(pk=pk)
         except Group.DoesNotExist:
-            return Response({'detail': 'Group not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Group not found."}, status=status.HTTP_404_NOT_FOUND)
         
         serializer = GroupSerializer(group)
         return Response(serializer.data)
 
     def put(self, request, pk):
-        if not request.user.has_perm('auth.change_group'):
-            return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
+        if not request.user.has_perm("auth.change_group"):
+            return Response({"detail": "Unauthorized"}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
             group = Group.objects.get(pk=pk)
         except Group.DoesNotExist:
-            return Response({'detail': 'Group not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Group not found."}, status=status.HTTP_404_NOT_FOUND)
         
         serializer = GroupSerializer(group, data=request.data)
         if serializer.is_valid():
@@ -53,13 +55,13 @@ class GroupDetailView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def delete(self, request, pk):
-        if not request.user.has_perm('auth.delete_group'):
-            return Response({'detail': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
+        if not request.user.has_perm("auth.delete_group"):
+            return Response({"detail": "Unauthorized"}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
             group = Group.objects.get(pk=pk)
         except Group.DoesNotExist:
-            return Response({'detail': 'Group not found.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "Group not found."}, status=status.HTTP_404_NOT_FOUND)
         
         group.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -76,21 +78,21 @@ class SetupDefaultGroupsView(APIView):
     permission_classes = [IsAuthenticated, IsAdminUser]
 
     def post(self, request):
-        viewers_group, created = Group.objects.get_or_create(name='Viewers')
+        viewers_group, created = Group.objects.get_or_create(name="Viewers")
         content_type = ContentType.objects.get_for_model(Order)
         view_permission = Permission.objects.get(
             content_type=content_type,
-            codename='view_order' 
+            codename="view_order" 
         )
         viewers_group.permissions.add(view_permission)
 
-        editors_group, created = Group.objects.get_or_create(name='Editors')
+        editors_group, created = Group.objects.get_or_create(name="Editors")
         
         order_permissions = Permission.objects.filter(content_type=content_type)
         editors_group.permissions.set(order_permissions)
 
         return Response({
-            'message': 'Default groups created successfully',
-            'viewers_group': GroupSerializer(viewers_group).data,
-            'editors_group': GroupSerializer(editors_group).data
+            "message": "Default groups created successfully",
+            "viewers_group": GroupSerializer(viewers_group).data,
+            "editors_group": GroupSerializer(editors_group).data
         }, status=status.HTTP_201_CREATED)
